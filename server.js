@@ -40,7 +40,7 @@ app.get('/roll/:num', function (req, res) {
 
 app.get('/collectibles/:index', function (req, res) {
     const num = Number(req.params.index)
-    if (num < collectibles.length - 1) {
+    if (num < collectibles.length) {
         res.send(`So, you want the ${collectibles[num].name}? For ${collectibles[num].price}, it can be yours!`)
     }
     else {
@@ -49,29 +49,57 @@ app.get('/collectibles/:index', function (req, res) {
 })
 
 app.get('/shoes', (req, res) => {
-    const minPrice = Number(req.query.minPrice)
-    const maxPrice = Number(req.query.maxPrice)
+    const minPrice = req.query['min-price']
+    const maxPrice = req.query['max-price']
     const type = req.query.type
 
-    let result = shoes
+    console.log(minPrice, maxPrice, type)
+
+    let filteredShoes = shoes
 
     if (minPrice) {
-        result = result.filter(function (shoesPrice) {
-            return shoesPrice.price >= minPrice
-        })
-    }
-    if (maxPrice) {
-        result = result.filter(function (shoesPrice) {
-            return shoesPrice.price <= maxPrice
-        })
-    }
-    if (type) {
-        result = result.filter(function (shoesPrice) {
-            return shoesPrice.type === type
+        filteredShoes = filteredShoes.filter(function (shoe) {
+            return shoe.price >= Number(minPrice)
         })
     }
 
-    res.send(result)
+    if (maxPrice) {
+        filteredShoes = filteredShoes.filter(function (shoe) {
+            return shoe.price <= Number(maxPrice)
+        })
+    }
+
+    if (type) {
+        filteredShoes = filteredShoes.filter(function (shoe) {
+            return shoe.type === type
+        })
+    }
+
+    res.send(filteredShoes)
+
+    // const minPrice = Number(req.query.minPrice)
+    // const maxPrice = Number(req.query.maxPrice)
+    // const type = req.query.type
+
+    // let result = shoes
+
+    // if (minPrice) {
+    //     result = result.filter(function (shoesPrice) {
+    //         return shoesPrice.price >= minPrice
+    //     })
+    // }
+    // if (maxPrice) {
+    //     result = result.filter(function (shoesPrice) {
+    //         return shoesPrice.price <= maxPrice
+    //     })
+    // }
+    // if (type) {
+    //     result = result.filter(function (shoesPrice) {
+    //         return shoesPrice.type === type
+    //     })
+    // }
+
+    // res.send(result)
 })
 
 app.listen(3000, function () {
